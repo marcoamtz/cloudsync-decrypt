@@ -68,8 +68,8 @@ def derive_key(password, salt, rounds):
     """OpenSSL's EVP_BytesToKey with MD5: a 32-byte key and a 16-byte IV."""
     derived = block = b""
     while len(derived) < 48:
-        block = hashlib.md5(block + password + salt).digest()
-        for _ in range(rounds - 1):
+        block += password + salt
+        for _ in range(rounds):
             block = hashlib.md5(block).digest()
         derived += block
     return derived[:32], derived[32:]
@@ -152,6 +152,8 @@ def decrypt_file(src_path, dst_path, password):
         try:
             with os.fdopen(fd, "w+b") as out:
                 decrypt_stream(src, out, password)
+            # Claim the name first: rename would replace a file created meanwhile.
+            open(dst_path, "x").close()
             os.rename(partial, dst_path)
         except BaseException:
             os.unlink(partial)
