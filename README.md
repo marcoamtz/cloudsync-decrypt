@@ -16,7 +16,7 @@ with the `cryptography` package.
 brew install lz4 uv        # macOS
 sudo apt install lz4       # Debian/Ubuntu; install uv or python3-cryptography too
 
-curl -fLO https://raw.githubusercontent.com/marcoamtz/cloudsync-decrypt/v1.0.0/cloudsync_decrypt.py
+curl -fLO https://github.com/marcoamtz/cloudsync-decrypt/releases/latest/download/cloudsync_decrypt.py
 ```
 
 ## Use
