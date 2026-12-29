@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
@@ -132,6 +133,21 @@ class DecryptTest(unittest.TestCase):
             self.decrypt(make_file())
         with open(self.dst) as f:
             self.assertEqual(f.read(), "keep")
+
+    def test_never_overwrites_file_created_during_decryption(self):
+        decrypt_stream = cs.decrypt_stream
+
+        def decrypt_then_create_output(*args):
+            decrypt_stream(*args)
+            with open(self.dst, "w") as f:
+                f.write("keep")
+
+        with mock.patch.object(cs, "decrypt_stream", decrypt_then_create_output):
+            with self.assertRaises(FileExistsError):
+                self.decrypt(make_file())
+        with open(self.dst) as f:
+            self.assertEqual(f.read(), "keep")
+        self.assertEqual(sorted(os.listdir(self.folder)), ["in", "out"])
 
 
 if __name__ == "__main__":

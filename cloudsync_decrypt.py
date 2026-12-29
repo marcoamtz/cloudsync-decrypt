@@ -152,6 +152,8 @@ def decrypt_file(src_path, dst_path, password):
         try:
             with os.fdopen(fd, "w+b") as out:
                 decrypt_stream(src, out, password)
+            # Claim the name first: rename would replace a file created meanwhile.
+            open(dst_path, "x").close()
             os.rename(partial, dst_path)
         except BaseException:
             os.unlink(partial)
